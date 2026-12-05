@@ -2,8 +2,12 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <list>
+#include <cstdlib>
+#include <ctime>
 #include "klocek.h"
 #include "Smok.h"
+#include "Cywil.h"
 
 int main()
 {
@@ -14,8 +18,19 @@ int main()
     bool czygra = false;
     sf::RenderWindow window(sf::VideoMode({szerokosc, wysokosc}), "Menu");
     sf::Clock zegar;
+    sf::Clock zegarCywili;
     sf::Font font;
     Smok smok("Smuk.png");
+    sf::Texture Kolekcja;
+    Kolekcja.loadFromFile("roguelikeChar_transparent.png");
+    std::list<sf::Texture> teksturyCywili;
+    teksturyCywili.push_back(tworzenieteksturycywila(Kolekcja, 0, 0, 0, 0, 0, 0));
+    std::vector<Cywil> cywile;
+    cywile.emplace_back(600.f, 450.f, 0.f, 0.f, teksturyCywili.back());
+    std::srand(static_cast<unsigned>(std::time(nullptr)));
+
+    
+        
     std::vector<Klocek> klocki = {
         Klocek(300.f, 250.f, 220.f, 80.f),
         Klocek(900.f, 250.f, 100.f, 220.f),
@@ -72,7 +87,7 @@ int main()
                     if (wybor == 0)
                     {
                         czygra = true;
-                        std::cout << "Wybrano nową grę" << std::endl;
+                        std::cout << "Wybrana nowa gra" << std::endl;
                     }
                     if (wybor == 2)
                     {
@@ -93,8 +108,25 @@ int main()
         }
         else
         {
+            if (zegarCywili.getElapsedTime().asSeconds() >= 5.f)
+            {
+                Cywil::dodajcywila(
+                    cywile, teksturyCywili, Kolekcja, szerokosc, wysokosc);
+                zegarCywili.restart();
+            }
+
             for (const Klocek &klocek : klocki)
                 klocek.draw(window);
+
+            for (Cywil &cywil : cywile)
+            {
+                cywil.ruch();
+                cywil.collidewalls(static_cast<float>(szerokosc),
+                                   static_cast<float>(wysokosc));
+
+                for (const Klocek &klocek : klocki)
+                    cywil.collideObstacle(klocek.getBounds());
+            }
 
             const float predkoscSmoka = 2.f;
             float dx = 0.f;
@@ -121,24 +153,15 @@ int main()
 
             if (dx != 0.f || dy != 0.f)
             {
-                smok.ruch(dx, dy);
-
-                sf::FloatRect graniceSmoka = smok.getBounds();
-                for (const Klocek &klocek : klocki)
-                {
-                    sf::FloatRect graniceKlocka = klocek.getBounds();
-                    if (graniceSmoka.position.x < graniceKlocka.position.x + graniceKlocka.size.x &&
-                        graniceSmoka.position.x + graniceSmoka.size.x > graniceKlocka.position.x &&
-                        graniceSmoka.position.y < graniceKlocka.position.y + graniceKlocka.size.y &&
-                        graniceSmoka.position.y + graniceSmoka.size.y > graniceKlocka.position.y)
-                    {
-                        smok.cofnijRuch(dx, dy);
-                        break;
-                    }
-                }
+                smok.ruch(dx, dy, klocki);
             }
 
             smok.ograniczDoScian((szerokosc), (wysokosc));
+            smok.zjadaCywili(cywile);
+
+            for (const Cywil &cywil : cywile)
+                cywil.draw(window);
+
             smok.draw(window);
             window.display();
         }

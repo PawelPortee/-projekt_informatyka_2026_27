@@ -2,6 +2,9 @@
 
 #include <SFML/Graphics.hpp>
 #include <string>
+#include <vector>
+#include "Cywil.h"
+#include "klocek.h"
 
 class Smok
 {
@@ -12,6 +15,23 @@ class Smok
     const int wysokoscKlatki = 192;
     int kierunek = 3;
     int klatka = 0;
+
+    sf::FloatRect getBounds() const
+    {
+        sf::FloatRect granice = sprite.getGlobalBounds();
+        granice.position.y += 15.f;
+        granice.size.y -= 15.f;
+        return granice;
+    }
+
+    bool kolidujeZ(const sf::FloatRect &przeszkoda) const
+    {
+        const sf::FloatRect graniceSmoka = getBounds();
+        return graniceSmoka.position.x < przeszkoda.position.x + przeszkoda.size.x &&
+               graniceSmoka.position.x + graniceSmoka.size.x > przeszkoda.position.x &&
+               graniceSmoka.position.y < przeszkoda.position.y + przeszkoda.size.y &&
+               graniceSmoka.position.y + graniceSmoka.size.y > przeszkoda.position.y;
+    }
 
     void ustawKlatke()
     {
@@ -81,6 +101,27 @@ public:
         sprite.move({-dx, -dy});
     }
 
+    void ruch(float dx, float dy, const std::vector<Klocek> &klocki)
+    {
+        ruch(dx, dy);
+
+        for (const Klocek &klocek : klocki)
+        {
+            if (kolidujeZ(klocek.getBounds()))
+            {
+                cofnijRuch(dx, dy);
+                break;
+            }
+        }
+    }
+
+    void zjadaCywili(std::vector<Cywil> &cywile) const
+    {
+        const sf::FloatRect graniceSmoka = getBounds();
+        for (Cywil &cywil : cywile)
+            cywil.zostalZjedzony(graniceSmoka);
+    }
+
     void ograniczDoScian(float szerokosc, float wysokosc)
     {
         sf::FloatRect granice = sprite.getGlobalBounds();
@@ -97,14 +138,6 @@ public:
             pozycja.y -= granice.position.y + granice.size.y - wysokosc;
 
         sprite.setPosition(pozycja);
-    }
-
-    sf::FloatRect getBounds() const
-    {
-        sf::FloatRect granice = sprite.getGlobalBounds();
-        granice.position.y += 15.f;
-        granice.size.y -= 15.f;
-        return granice;
     }
 
     void draw(sf::RenderTarget &target)
