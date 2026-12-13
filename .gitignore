@@ -5,3 +5,15 @@ test.exe
 main.exe
 main2.exe
 main2.cpp
+arkanoid_sfml26/Game.cpp
+arkanoid_sfml26/Game.h
+arkanoid_sfml26/main3.cpp
+arkanoid_sfml26/Menu.h
+arkanoid_sfml26/Paletka.h
+arkanoid_sfml26/Pilka.h
+arkanoid_sfml26/Stone.h
+nieruszać/Stone.h
+nieruszać/Pilka.h
+nieruszać/Paletka.h
+nieruszać/main3.exe
+/nieruszać

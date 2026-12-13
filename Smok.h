@@ -115,11 +115,16 @@ public:
         }
     }
 
-    void zjadaCywili(std::vector<Cywil> &cywile) const
+    int zjadaCywili(std::vector<Cywil> &cywile) const
     {
         const sf::FloatRect graniceSmoka = getBounds();
+        int zjedzeni = 0;
         for (Cywil &cywil : cywile)
-            cywil.zostalZjedzony(graniceSmoka);
+        {
+            if (cywil.zostalZjedzony(graniceSmoka))
+                ++zjedzeni;
+        }
+        return zjedzeni;
     }
 
     void ograniczDoScian(float szerokosc, float wysokosc)
